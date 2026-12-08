@@ -70,6 +70,23 @@ th{color:#22D3EE}tr:hover td{background:rgba(34,211,238,.05)}
 .mb{backdrop-filter:blur(4px)}.mc{border:1px solid rgba(34,211,238,.3);box-shadow:0 0 40px rgba(34,211,238,.15)}
 .toast{background:#0B1226;border:1px solid rgba(34,211,238,.4);color:#E5E7EB;box-shadow:0 0 20px rgba(34,211,238,.25)}
 @media(prefers-reduced-motion:reduce){.card,.stat,.chart i,.top b::after{animation:none}}
+textarea{width:100%;min-height:110px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:12px ui-monospace,Consolas,monospace;margin-bottom:8px}
+.crt{text-align:center;font-size:22px;font-weight:700;margin-bottom:10px}
+.crtb td{white-space:normal}
+.crtb tr.off td:not(.np){opacity:.35}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ html,body{background:#fff!important}
+ body *{visibility:hidden}
+ #crsheet,#crsheet *{visibility:visible}
+ #crsheet{position:absolute;left:0;top:0;width:100%;background:#fff!important;color:#000!important;border:0;box-shadow:none;padding:0;animation:none}
+ #crsheet .crt{color:#000}
+ #crsheet .np,#crsheet tr.off{display:none}
+ #crsheet table{border-collapse:collapse;width:100%}
+ #crsheet th,#crsheet td{border:1px solid #000!important;color:#000!important;background:#fff!important;padding:7px 8px;font-size:13px;text-transform:none}
+ #crsheet th{background:#ccc!important;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #crsheet tr{page-break-inside:avoid}
+}
 </style></head><body><div id="app"></div><div id="m"></div>
 <script>
 const $=id=>document.getElementById(id),uid=()=>Math.random().toString(36).slice(2,8),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -101,11 +118,11 @@ function rain(){const c=$('rain');if(!c||matchMedia('(prefers-reduced-motion:red
 function doLogin(){const u=db.users.find(x=>x.u==$('lu').value.trim().toLowerCase()&&x.p==$('lp').value);if(!u){const c=document.querySelector('.lc');if(c){c.classList.remove('sk');void c.offsetWidth;c.classList.add('sk')}return toast('Wrong username or password')}U=u;try{localStorage.setItem('edudesk_u',u.u)}catch(e){}S.tab='dash';render()}
 function logout(){U=null;try{localStorage.removeItem('edudesk_u')}catch(e){}login()}
 /* ---------- SHELL ---------- */
-const TABS=[['dash','▦','Home',()=>1],['stu','👥','Students',()=>can('stu')],['att','✓','Attendance',()=>can('att')],['exam','🎓','Exams',()=>can('exam')],['rep','📊','Reports',()=>can('rep')],['setup','⚙','Setup',()=>can('setup')||adm()]];
+const TABS=[['dash','▦','Home',()=>1],['stu','👥','Students',()=>can('stu')],['att','✓','Attendance',()=>can('att')],['exam','🎓','Exams',()=>can('exam')],['rep','📊','Reports',()=>can('rep')],['cert','🧾','Cert Register',()=>can('stu')],['setup','⚙','Setup',()=>can('setup')||adm()]];
 function render(){const t=TABS.filter(x=>x[3]());if(!t.find(x=>x[0]==S.tab))S.tab='dash';
 $('app').innerHTML=`<div class="top"><div class="logo">E</div><div><b>EduDesk</b><small>${esc(U.name)} · ${U.role} · ${U.branch=='All'?'All branches':esc(bn(U.branch))} · v8</small></div><div class="sp"></div><span onclick="pull()" style="cursor:pointer" class="badge ${cloud=='ok'?'ok':cloud=='err'?'bad':''}">${cloud=='ok'?'\u2601 Cloud synced':cloud=='err'?'\u26a0 Local only':cloud=='wait'?'Connecting\u2026':'Local'}</span><button class="btn s sm" onclick="logout()">Log out</button></div><main id="v"></main><nav>${t.map(x=>`<button class="${S.tab==x[0]?'on':''}" onclick="S.tab='${x[0]}';render()"><i>${x[1]}</i>${x[2]}</button>`).join('')}</nav>`;
-$('v').innerHTML=({dash:vDash,stu:vStu,att:vAtt,exam:vExam,rep:vRep,setup:vSetup})[S.tab]();window.scrollTo(0,0);if(!S.bshown){S.bshown=1;const n=bdays().filter(x=>x.n==0).length;if(n)setTimeout(()=>toast('🎂 Aaj '+n+' birthday ahet'),500)}}
-function re(){const y=window.scrollY;$('v').innerHTML=({dash:vDash,stu:vStu,att:vAtt,exam:vExam,rep:vRep,setup:vSetup})[S.tab]();window.scrollTo(0,y)}
+$('v').innerHTML=({dash:vDash,stu:vStu,att:vAtt,exam:vExam,rep:vRep,cert:vCert,setup:vSetup})[S.tab]();window.scrollTo(0,0);if(!S.bshown){S.bshown=1;const n=bdays().filter(x=>x.n==0).length;if(n)setTimeout(()=>toast('🎂 Aaj '+n+' birthday ahet'),500)}}
+function re(){const y=window.scrollY;$('v').innerHTML=({dash:vDash,stu:vStu,att:vAtt,exam:vExam,rep:vRep,cert:vCert,setup:vSetup})[S.tab]();window.scrollTo(0,y)}
 /* ---------- DASHBOARD ---------- */
 function cnt(date,list){let P=0,A=0,L=0;list.forEach(s=>{const m=db.att[date+'|'+s.id];if(m=='P')P++;else if(m=='A')A++;else if(m=='L')L++});return{P,A,L,N:list.length-P-A-L}}
 function vDash(){const ss=myS(),c=cnt(today(),ss),ce=ss.filter(s=>s.status=='Completed'),iss=ce.filter(s=>(db.certs[s.id]||{}).issued).length;
@@ -159,6 +176,59 @@ async function exp(t){const r=repData(),head=['Student','Branch','Batch','Presen
 try{if(t=='pdf'){if(!window.jspdf)throw 0;const d=new jspdf.jsPDF();d.setFontSize(14);d.text(`${S.rp} Attendance Report  ${r.a} to ${r.b}`,14,15);d.autoTable({head:[head],body,startY:22,headStyles:{fillColor:[79,70,229]}});const ds=dates(r);d.autoTable({head:[['Student',...ds.map(x=>x.slice(8))]],body:r.rows.map(x=>[x.s.name,...ds.map(k=>db.att[k+'|'+x.s.id]||'-')]),startY:d.lastAutoTable.finalY+10,styles:{fontSize:ds.length>10?6:8,cellPadding:1},headStyles:{fillColor:[79,70,229]}});blob=d.output('blob');fn=name+'.pdf'}
 else{if(!window.XLSX)throw 0;const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([head,...body]),'Students');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Branch','Batch','Students','P','A','L','%'],...r.grp]),'Batch summary');const ds=dates(r);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Student','Branch','Batch',...ds],...r.rows.map(x=>[x.s.name,bn(x.s.branch),btn(x.s.batch),...ds.map(k=>db.att[k+'|'+x.s.id]||'')])]),'Date-wise');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Date','Student','Topic taught'],...Object.keys(db.notes).filter(k=>{const p=k.split('|');return p[0]>=r.a&&p[0]<=r.b&&r.rows.some(x=>x.s.id==p[1])}).sort().map(k=>[k.split('|')[0],sn(k.split('|')[1]),db.notes[k]])]),'Topics');blob=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/octet-stream'});fn=name+'.xlsx'}}catch(e){return toast('Export library did not load – check internet')}
 try{await dlSave(fn,blob);toast('Exported')}catch(e){if(!e||e.code!='declined')toast('Could not save file')}}
+/* ---------- CERTIFICATE REGISTER ---------- */
+let CR={raw:'',rows:[],br:'',from:'',to:'',title:'',off:{}};
+
+function crParse(){
+  const t=CR.raw.split(/[\r\n\t]+/).map(s=>s.trim()).filter(Boolean),out=[];
+  for(let i=0;i<t.length;i++){
+    if(/^\d{8}$/.test(t[i])){
+      const n=t[i+1],c=t[i+2],b=t[i+3],m=t[i+4],s=t[i+5];
+      if(s&&/^(yes|no)$/i.test(s)&&n&&c&&b&&m){out.push({cert:t[i],name:n.replace(/\s+/g,' '),course:c,branch:b});i+=5}
+    }
+  }
+  CR.rows=out;CR.off={};re();
+  toast(out.length?out.length+' certificates read':'Nothing could be read - copy the full table');
+}
+
+function crGroups(){
+  const m={},l=[];
+  CR.rows.forEach(r=>{
+    if(CR.br&&r.branch!==CR.br)return;
+    if(CR.from&&+r.cert<+CR.from)return;
+    if(CR.to&&+r.cert>+CR.to)return;
+    const k=r.name.toLowerCase()+'|'+r.branch;
+    if(!m[k]){m[k]={k,name:r.name,c:[]};l.push(m[k])}
+    m[k].c.push(r.course);
+  });
+  return l.sort((a,b)=>a.name.localeCompare(b.name));
+}
+
+function crToggle(i){const g=crGroups()[i];if(g){CR.off[g.k]=!CR.off[g.k];re()}}
+
+function vCert(){
+  const brs=[...new Set(CR.rows.map(r=>r.branch))],g=crGroups();let n=0;
+  const title=(CR.title||'Certificate Register');
+  return `<h2>Certificate register</h2>
+<div class="card"><label>Paste the table copied from the certificate website</label>
+<textarea id="crraw" oninput="CR.raw=this.value" placeholder="26111223&#10;Student Name&#10;Course&#10;Ghatkopar&#10;Oct-2026&#10;Yes ...">${esc(CR.raw)}</textarea>
+<div class="row"><button class="btn" onclick="crParse()">Read data</button>
+<select onchange="CR.br=this.value;re()"><option value="">All branches</option>${brs.map(b=>`<option ${b==CR.br?'selected':''}>${esc(b)}</option>`).join('')}</select></div>
+<div class="row" style="margin-top:8px"><input placeholder="Certificate no. from" inputmode="numeric" value="${esc(CR.from)}" onchange="CR.from=this.value.trim();re()"><input placeholder="Certificate no. to" inputmode="numeric" value="${esc(CR.to)}" onchange="CR.to=this.value.trim();re()"><input placeholder="Title e.g. March 2026 Certificate" value="${esc(CR.title)}" onchange="CR.title=this.value;re()"></div>
+<div class="row" style="margin-top:8px"><button class="btn s" onclick="window.print()">Print</button><button class="btn s" onclick="crCsv()">Download Excel (CSV)</button></div></div>
+<div class="card" id="crsheet"><div class="crt">${esc(title)}</div>
+<table class="crtb"><tr><th class="np"></th><th>Sr. no</th><th>Name</th><th>Certificate Name</th><th>Received Date</th><th>Sign</th></tr>
+${g.map((x,i)=>{const on=!CR.off[x.k];if(on)n++;return `<tr class="${on?'':'off'}"><td class="np"><input type="checkbox" ${on?'checked':''} onchange="crToggle(${i})" style="width:auto;margin:0"></td><td>${on?n:''}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.c.join(','))}</td><td></td><td></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Paste data and press Read data</td></tr>'}
+</table></div>`;
+}
+
+function crCsv(){
+  const g=crGroups().filter(x=>!CR.off[x.k]);let n=0;
+  const rows=[[CR.title||'Certificate Register'],['Sr. no','Name','Certificate Name','Received Date','Sign'],...g.map(x=>[++n,x.name,x.c.join(','),'',''])];
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  saveBlob(new Blob([csv],{type:'text/csv'}),(CR.title||'Certificate Register')+'.csv');
+}
+
 /* ---------- SETUP ---------- */
 function vSetup(){const li=(a,t,f)=>a.map(x=>`<div class="item"><div class="m"><b>${esc(x.name)}</b>${f?`<small>${f(x)}</small>`:''}</div>${t!='user'?`<button class="btn s sm" onclick="ren('${t}','${x.id}')">Edit</button>`:''}<button class="btn d sm" onclick="del('${t}','${x.id||x.u}')">Delete</button></div>`).join('');
 return`<h2>Setup</h2>${adm()?`<h3>Branches</h3><div class="card">${li(db.branches,'branch')}<div class="row"><input id="nb" placeholder="New branch name"><button class="btn" onclick="addB()">Add</button></div></div>`:''}
