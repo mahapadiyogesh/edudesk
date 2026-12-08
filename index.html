@@ -118,19 +118,28 @@ function rain(){const c=$('rain');if(!c||matchMedia('(prefers-reduced-motion:red
 function doLogin(){const u=db.users.find(x=>x.u==$('lu').value.trim().toLowerCase()&&x.p==$('lp').value);if(!u){const c=document.querySelector('.lc');if(c){c.classList.remove('sk');void c.offsetWidth;c.classList.add('sk')}return toast('Wrong username or password')}U=u;try{localStorage.setItem('edudesk_u',u.u)}catch(e){}S.tab='dash';render()}
 function logout(){U=null;try{localStorage.removeItem('edudesk_u')}catch(e){}login()}
 /* ---------- SHELL ---------- */
-const TABS=[['dash','▦','Home',()=>1],['stu','👥','Students',()=>can('stu')],['att','✓','Attendance',()=>can('att')],['exam','🎓','Exams',()=>can('exam')],['rep','📊','Reports',()=>can('rep')],['cert','🧾','Cert Register',()=>can('stu')],['setup','⚙','Setup',()=>can('setup')||adm()]];
+const TABS=[['dash','▦','Home',()=>1],['stu','👥','Students',()=>can('stu')],['att','✓','Attendance',()=>can('att')],['exam','🎓','Exams',()=>can('exam')],['rep','📊','Reports',()=>can('rep')],['cert','🧾','Certificate Report',()=>can('stu')],['setup','⚙','Setup',()=>can('setup')||adm()]];
 function render(){const t=TABS.filter(x=>x[3]());if(!t.find(x=>x[0]==S.tab))S.tab='dash';
 $('app').innerHTML=`<div class="top"><div class="logo">E</div><div><b>EduDesk</b><small>${esc(U.name)} · ${U.role} · ${U.branch=='All'?'All branches':esc(bn(U.branch))} · v8</small></div><div class="sp"></div><span onclick="pull()" style="cursor:pointer" class="badge ${cloud=='ok'?'ok':cloud=='err'?'bad':''}">${cloud=='ok'?'\u2601 Cloud synced':cloud=='err'?'\u26a0 Local only':cloud=='wait'?'Connecting\u2026':'Local'}</span><button class="btn s sm" onclick="logout()">Log out</button></div><main id="v"></main><nav>${t.map(x=>`<button class="${S.tab==x[0]?'on':''}" onclick="S.tab='${x[0]}';render()"><i>${x[1]}</i>${x[2]}</button>`).join('')}</nav>`;
 $('v').innerHTML=({dash:vDash,stu:vStu,att:vAtt,exam:vExam,rep:vRep,cert:vCert,setup:vSetup})[S.tab]();window.scrollTo(0,0);if(!S.bshown){S.bshown=1;const n=bdays().filter(x=>x.n==0).length;if(n)setTimeout(()=>toast('🎂 Aaj '+n+' birthday ahet'),500)}}
 function re(){const y=window.scrollY;$('v').innerHTML=({dash:vDash,stu:vStu,att:vAtt,exam:vExam,rep:vRep,cert:vCert,setup:vSetup})[S.tab]();window.scrollTo(0,y)}
-/* ---------- DASHBOARD ---------- */
+/* ---------- DASHBOARD (any date) ---------- */
 function cnt(date,list){let P=0,A=0,L=0;list.forEach(s=>{const m=db.att[date+'|'+s.id];if(m=='P')P++;else if(m=='A')A++;else if(m=='L')L++});return{P,A,L,N:list.length-P-A-L}}
-function vDash(){const ss=myS(),c=cnt(today(),ss),ce=ss.filter(s=>s.status=='Completed'),iss=ce.filter(s=>(db.certs[s.id]||{}).issued).length;
-const days=[6,5,4,3,2,1,0].map(n=>addD(today(),-n)),ch=days.map(d=>{const k=cnt(d,ss),t=k.P+k.A+k.L;return{d,p:t?Math.round(k.P/t*100):0}});
-return`<h2>Today · ${today()}</h2><div class="grid"><div class="stat"><b>${ss.length}</b><span>Students</span></div><div class="stat"><b style="color:var(--ok)">${c.P}</b><span>Present</span></div><div class="stat"><b style="color:var(--bad)">${c.A}</b><span>Absent</span></div><div class="stat"><b style="color:var(--warn)">${c.L}</b><span>On leave</span></div></div>
-<div class="grid" style="margin-top:10px"><div class="stat"><b>${c.N}</b><span>Not marked</span></div><div class="stat"><b>${db.batches.filter(b=>U.branch=='All'||b.branch==U.branch).length}</b><span>Batches</span></div><div class="stat"><b>${iss}/${ce.length}</b><span>Certificates issued</span></div><div class="stat"><b>${ce.length-iss}</b><span>Certificates pending</span></div></div>
-${bdCard()}<h3>Last 7 days attendance %</h3><div class="card"><div class="chart">${ch.map(x=>`<div><i style="height:${Math.max(x.p*.7,2)}px"></i>${x.p}%<br>${x.d.slice(8)}</div>`).join('')}</div></div>
-<h3>Branches today</h3><div class="card">${myB().map(b=>{const k=cnt(today(),ss.filter(s=>s.branch==b.id)),t=k.P+k.A+k.L,p=t?Math.round(k.P/t*100):0;return`<div style="margin-bottom:10px"><div class="row" style="flex-wrap:nowrap"><b>${esc(b.name)}</b><span style="text-align:right;color:var(--mu)">${k.P}P · ${k.A}A · ${k.L}L · ${k.N} unmarked</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')||'<div class="empty">No branches</div>'}</div>`}
+
+function dShift(n){S.dd=addD(S.dd||today(),n);re()}
+
+function vDash(){
+  S.dd=S.dd||today();
+  const d0=S.dd,ss=myS(),c=cnt(d0,ss),ce=ss.filter(s=>s.status=='Completed');
+  const inP=ce.filter(s=>{const x=db.certs[s.id]||{};return x.issued&&x.date==d0}).length;
+  const iss=ce.filter(s=>(db.certs[s.id]||{}).issued).length;
+  const days=[6,5,4,3,2,1,0].map(n=>addD(d0,-n)),ch=days.map(d=>{const k=cnt(d,ss),t=k.P+k.A+k.L;return{d,p:t?Math.round(k.P/t*100):0}});
+  const ctl=`<div class="card"><div class="row"><div><label>Date</label><input type="date" value="${d0}" onchange="if(this.value){S.dd=this.value;re()}"></div><button class="btn s sm" onclick="dShift(-1)">‹ Previous</button><button class="btn s sm" onclick="dShift(1)">Next ›</button><button class="btn s sm" onclick="S.dd=today();re()">Today</button></div></div>`;
+  return`<h2>${d0==today()?'Today':'Day'} · ${d0}</h2>${ctl}<div class="grid"><div class="stat"><b>${ss.length}</b><span>Students</span></div><div class="stat"><b style="color:var(--ok)">${c.P}</b><span>Present</span></div><div class="stat"><b style="color:var(--bad)">${c.A}</b><span>Absent</span></div><div class="stat"><b style="color:var(--warn)">${c.L}</b><span>On leave</span></div></div>
+<div class="grid" style="margin-top:10px"><div class="stat"><b>${c.N}</b><span>Not marked</span></div><div class="stat"><b>${db.batches.filter(b=>U.branch=='All'||b.branch==U.branch).length}</b><span>Batches</span></div><div class="stat"><b>${inP}</b><span>Certificates issued</span></div><div class="stat"><b>${ce.length-iss}</b><span>Certificates pending</span></div></div>
+<h3>7 days attendance % up to ${d0}</h3><div class="card"><div class="chart">${ch.map(x=>`<div><i style="height:${Math.max(x.p*.7,2)}px"></i>${x.p}%<br>${x.d.slice(8)}</div>`).join('')}</div></div>
+<h3>Branches · ${d0}</h3><div class="card">${myB().map(b=>{const k=cnt(d0,ss.filter(s=>s.branch==b.id)),t=k.P+k.A+k.L,p=t?Math.round(k.P/t*100):0;return`<div style="margin-bottom:10px"><div class="row" style="flex-wrap:nowrap"><b>${esc(b.name)}</b><span style="text-align:right;color:var(--mu)">${k.P}P · ${k.A}A · ${k.L}L · ${k.N} unmarked</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')||'<div class="empty">No branches</div>'}</div>`}
+
 /* ---------- STUDENTS ---------- */
 function vStu(){const q=S.sq.toLowerCase(),l=myS().filter(s=>(!S.sb||s.branch==S.sb)&&(s.name.toLowerCase().includes(q)||s.phone.includes(q)));
 return`<h2>Students (${l.length})</h2><div class="row"><input placeholder="Search name or phone" value="${esc(S.sq)}" oninput="S.sq=this.value;clearTimeout(window.tq);window.tq=setTimeout(()=>{re();const i=document.querySelector('#v input');i.focus();i.setSelectionRange(99,99)},250)"><select onchange="S.sb=this.value;re()">${opts(myB(),S.sb,'All branches')}</select>${can('stu')?'<button class="btn" onclick="sForm()">+ Add</button><button class="btn s" onclick="impForm()">⬆ Import</button>':''}<button class="btn s" onclick="expStu()">⬇ Export</button></div>
@@ -195,8 +204,8 @@ function crGroups(){
   const m={},l=[];
   CR.rows.forEach(r=>{
     if(CR.br&&r.branch!==CR.br)return;
-    if(CR.from&&+r.cert<+CR.from)return;
-    if(CR.to&&+r.cert>+CR.to)return;
+    if(r.cert&&CR.from&&+r.cert<+CR.from)return;
+    if(r.cert&&CR.to&&+r.cert>+CR.to)return;
     const k=r.name.toLowerCase()+'|'+r.branch;
     if(!m[k]){m[k]={k,name:r.name,c:[]};l.push(m[k])}
     m[k].c.push(r.course);
@@ -207,15 +216,15 @@ function crGroups(){
 function crToggle(i){const g=crGroups()[i];if(g){CR.off[g.k]=!CR.off[g.k];re()}}
 
 function vCert(){
-  const brs=[...new Set(CR.rows.map(r=>r.branch))],g=crGroups();let n=0;
-  const title=(CR.title||'Certificate Register');
-  return `<h2>Certificate register</h2>
+  const brs=[...new Set(CR.rows.map(r=>r.branch).filter(Boolean))],g=crGroups();let n=0;
+  const title=(CR.title||'Certificate Report');
+  return `<h2>Certificate Report</h2>
 <div class="card"><label>Paste the table copied from the certificate website</label>
 <textarea id="crraw" oninput="CR.raw=this.value" placeholder="26111223&#10;Student Name&#10;Course&#10;Ghatkopar&#10;Oct-2026&#10;Yes ...">${esc(CR.raw)}</textarea>
 <div class="row"><button class="btn" onclick="crParse()">Read data</button>
 <select onchange="CR.br=this.value;re()"><option value="">All branches</option>${brs.map(b=>`<option ${b==CR.br?'selected':''}>${esc(b)}</option>`).join('')}</select></div>
 <div class="row" style="margin-top:8px"><input placeholder="Certificate no. from" inputmode="numeric" value="${esc(CR.from)}" onchange="CR.from=this.value.trim();re()"><input placeholder="Certificate no. to" inputmode="numeric" value="${esc(CR.to)}" onchange="CR.to=this.value.trim();re()"><input placeholder="Title e.g. March 2026 Certificate" value="${esc(CR.title)}" onchange="CR.title=this.value;re()"></div>
-<div class="row" style="margin-top:8px"><button class="btn s" onclick="window.print()">Print</button><button class="btn s" onclick="crCsv()">Download Excel (CSV)</button></div></div>
+<div class="row" style="margin-top:8px"><div><label>Import Excel / CSV</label><input type="file" accept=".xlsx,.xls,.csv" onchange="crImport(this.files[0]);this.value=''" style="margin:0"></div><button class="btn s" onclick="window.print()">Print</button><button class="btn s" onclick="crXlsx()">Export Excel (.xlsx)</button><button class="btn s" onclick="crCsv()">Export CSV</button></div></div>
 <div class="card" id="crsheet"><div class="crt">${esc(title)}</div>
 <table class="crtb"><tr><th class="np"></th><th>Sr. no</th><th>Name</th><th>Certificate Name</th><th>Received Date</th><th>Sign</th></tr>
 ${g.map((x,i)=>{const on=!CR.off[x.k];if(on)n++;return `<tr class="${on?'':'off'}"><td class="np"><input type="checkbox" ${on?'checked':''} onchange="crToggle(${i})" style="width:auto;margin:0"></td><td>${on?n:''}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.c.join(','))}</td><td></td><td></td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Paste data and press Read data</td></tr>'}
@@ -224,9 +233,50 @@ ${g.map((x,i)=>{const on=!CR.off[x.k];if(on)n++;return `<tr class="${on?'':'off'
 
 function crCsv(){
   const g=crGroups().filter(x=>!CR.off[x.k]);let n=0;
-  const rows=[[CR.title||'Certificate Register'],['Sr. no','Name','Certificate Name','Received Date','Sign'],...g.map(x=>[++n,x.name,x.c.join(','),'',''])];
+  const rows=[[CR.title||'Certificate Report'],['Sr. no','Name','Certificate Name','Received Date','Sign'],...g.map(x=>[++n,x.name,x.c.join(','),'',''])];
   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  saveBlob(new Blob([csv],{type:'text/csv'}),(CR.title||'Certificate Register')+'.csv');
+  saveBlob(new Blob([csv],{type:'text/csv'}),(CR.title||'Certificate Report')+'.csv');
+}
+
+function crXlsx(){
+  if(!window.XLSX)return toast('Excel library did not load');
+  const g=crGroups().filter(x=>!CR.off[x.k]);let n=0;
+  const t=CR.title||'Certificate Report';
+  const a=[[t],['Sr. no','Name','Certificate Name','Received Date','Sign'],...g.map(x=>[++n,x.name,x.c.join(','),'',''])];
+  const ws=XLSX.utils.aoa_to_sheet(a);
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:4}}];
+  ws['!cols']=[{wch:7},{wch:30},{wch:55},{wch:16},{wch:16}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Register');
+  saveBlob(new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/octet-stream'}),t+'.xlsx');
+}
+
+function crImport(f){
+  if(!f)return;
+  if(!window.XLSX)return toast('Excel library did not load');
+  const rd=new FileReader();
+  rd.onerror=()=>toast('Could not read file');
+  rd.onload=e=>{
+    let a=[];
+    try{const wb=XLSX.read(e.target.result,{type:'array'});a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}
+    catch(x){return toast('This file could not be read')}
+    const nm=s=>String(s).toLowerCase().replace(/[._\s]+/g,' ').trim();
+    const NK=['name','student name','student','full name'],CK=['certificate name','course','course name','courses','certificate'],NO=['certificate number','certificate no','cert no','certificate num'],BK=['branch','center','centre'];
+    let h=-1,ix={};
+    for(let i=0;i<Math.min(a.length,15)&&h<0;i++){
+      const hd=a[i].map(nm),n=hd.findIndex(x=>NK.includes(x)),c=hd.findIndex(x=>CK.includes(x));
+      if(n>-1&&c>-1){h=i;ix={n,c,no:hd.findIndex(x=>NO.includes(x)),b:hd.findIndex(x=>BK.includes(x))}}
+    }
+    if(h<0)return toast('Name and Certificate Name / Course columns not found');
+    const out=[];
+    a.slice(h+1).forEach(r=>{
+      const n=String(r[ix.n]||'').trim().replace(/\s+/g,' '),c=String(r[ix.c]||'').trim();
+      if(!n||!c||/^\d+$/.test(n))return;
+      out.push({cert:ix.no>-1?String(r[ix.no]||'').trim():'',name:n,course:c,branch:ix.b>-1?String(r[ix.b]||'').trim():''});
+    });
+    CR.rows=out;CR.off={};CR.br='';re();
+    toast(out.length?out.length+' rows imported':'No rows found under the headings');
+  };
+  rd.readAsArrayBuffer(f);
 }
 
 /* ---------- SETUP ---------- */
