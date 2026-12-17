@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>EduDesk – Institute Manager</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>EduDesk – Institute Manager</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4F46E5"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--pri:#4F46E5;--pri2:#EEF0FF;--acc:#0EA5E9;--ok:#16A34A;--bad:#DC2626;--warn:#D97706;--bg:#F5F6FA;--card:#fff;--tx:#0F172A;--mu:#64748B;--bd:#E2E8F0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -352,4 +352,4 @@ function rmDemo2(){const ids=new Set(db.students.filter(s=>/^s(\d|1[0-3])$/.test
 {let su=null;try{su=localStorage.getItem('edudesk_u')}catch(e){}const au=su&&db.users.find(u=>u.u==su);if(au){U=au;S.tab='dash';render()}else login()}
 pull();booted=true;
 if(SB_URL){setInterval(()=>pull(true),10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(true)});window.addEventListener('focus',()=>pull(true))}
-</script></body></html>
+</script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script></body></html>
