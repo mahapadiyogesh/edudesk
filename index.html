@@ -173,7 +173,7 @@ function eSave(id){const o={sid:$('xs').value,title:$('xt').value.trim(),date:$(
 /* ---------- REPORTS ---------- */
 function range(){const d=S.rd;if(S.rp=='Daily')return[d,d];if(S.rp=='Weekly'){const w=(new Date(d+'T00:00:00').getDay()+6)%7,a=addD(d,-w);return[a,addD(a,6)]}return[d.slice(0,8)+'01',d.slice(0,8)+'31']}
 function repData(){const[a,b]=range(),m={};Object.keys(db.att).forEach(k=>{const[d,id]=k.split('|');if(d>=a&&d<=b){m[id]=m[id]||{P:0,A:0,L:0};m[id][db.att[k]]++}});
-const rows=myS().filter(s=>(!S.rb||s.branch==S.rb)&&(!S.rbt||s.batch==S.rbt)).map(s=>{const x=m[s.id]||{P:0,A:0,L:0},t=x.P+x.A+x.L;return{s,P:x.P,A:x.A,L:x.L,pct:t?Math.round(x.P/t*100):0}});
+const rows=myS().filter(s=>(!S.rb||s.branch==S.rb)&&(!S.rbt||s.batch==S.rbt)).map(s=>{const x=m[s.id]||{P:0,A:0,L:0},t=x.P+x.A+x.L;return{s,P:x.P,A:x.A,L:x.L,pct:t?Math.round(x.P/t*100):0}}).filter(r=>r.s.status=='Active'||(r.P+r.A+r.L)>0);
 const g={};rows.forEach(r=>{const k=r.s.batch;g[k]=g[k]||{n:btn(k),br:bn(r.s.branch),st:0,P:0,A:0,L:0};g[k].st++;g[k].P+=r.P;g[k].A+=r.A;g[k].L+=r.L});
 return{a,b,rows,grp:Object.values(g).map(x=>[x.br,x.n,x.st,x.P,x.A,x.L,(x.P+x.A+x.L)?Math.round(x.P/(x.P+x.A+x.L)*100)+'%':'–'])}}
 function vRep(){const r=repData(),bts=db.batches.filter(b=>(U.branch=='All'||b.branch==U.branch)&&(!S.rb||b.branch==S.rb));
