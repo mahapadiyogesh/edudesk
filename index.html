@@ -74,6 +74,22 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid var(--bd);bor
 .crt{text-align:center;font-size:22px;font-weight:700;margin-bottom:10px}
 .crtb td{white-space:normal}
 .crtb tr.off td:not(.np){opacity:.35}
+/* ===== Light teal theme ===== */
+:root,:root:not([data-theme=light]){--pri:#067A98;--pri2:#E6F4F8;--bg:#F3F4F6;--card:#fff;--tx:#1F2937;--mu:#6B7280;--bd:#E2E5E9;color-scheme:light}
+body{background:var(--bg)}
+.top{background:#067A98;color:#fff;border:0;backdrop-filter:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}.top b{color:#fff;font-family:inherit}.top b::after{content:none}.top small{color:#D5EEF5}.top .logo{background:#fff;color:#067A98}.top .btn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5)}
+main h2{font-family:inherit;color:var(--tx)}main h2::before{content:none}main h3{color:#4B5563}
+.card,.stat{background:#fff;border:1px solid var(--bd);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.stat::before{background:#067A98}.stat b{font-family:inherit}.stat:hover{box-shadow:0 4px 12px rgba(0,0,0,.12);border-color:#067A98}
+.btn{background:#067A98;color:#fff;border-radius:6px}.btn:hover{box-shadow:0 3px 10px rgba(6,122,152,.3)}
+.btn.s{background:#fff;color:#067A98;border:1px solid #067A98}.btn.s:hover{background:#E6F4F8}
+.btn.d{background:#fff;color:#C62828;border:1px solid #C62828}
+.badge{background:#E5E7EB;color:#374151;border-radius:6px}.badge.ok{background:#DCFCE7;color:#15803D}.badge.bad{background:#FEE2E2;color:#B91C1C}.badge.warn{background:#FEF3C7;color:#92400E}
+.item:hover,tr:hover td{background:#F0F8FA}.pa button{background:#fff;border-color:#CBD5E1}
+nav{background:#fff;border-top:1px solid var(--bd);backdrop-filter:none}nav button.on{box-shadow:none;color:#067A98;background:#E6F4F8}
+th{color:#374151;background:#EEF4F6}.bar{background:#E5E7EB}.bar i{background:#067A98}.chart i{background:#067A98}
+.mc{border:0;box-shadow:0 10px 40px rgba(0,0,0,.2)}.toast{background:#1F2937;color:#fff;border:0;box-shadow:none}
+.lg{background:#067A98}#rain,.ic{display:none}
 @media print{
  @page{size:A4 landscape;margin:10mm}
  html,body{background:#fff!important}
