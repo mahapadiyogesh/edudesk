@@ -113,6 +113,14 @@ th{color:#1F2933;background:#EDF3F5}.bar{background:#E5E7EB}.bar i{background:#0
 .lg{background:#070B1A}.lc .btn.lb{background:linear-gradient(90deg,#22D3EE,#818CF8);color:#04121f;border-radius:10px}
 .lc .fi input,.lc .fi input:focus{background:transparent;box-shadow:none;color:#E5E7EB}
 .lc .fi input:-webkit-autofill{-webkit-text-fill-color:#E5E7EB;transition:background-color 99999s}
+/* ===== Soft teal ===== */
+:root,:root:not([data-theme=light]){--bg:#E8F0F3;--bd:#C3D5DC;--mu:#52646E;--pri2:#D9ECF2}
+body{background:#E8F0F3}
+.card,.stat{border-color:#C3D5DC;box-shadow:0 2px 8px rgba(20,70,90,.10)}
+.sth,th{background:#D9ECF2}
+.btn.s,.ib{background:#F7FBFC}
+nav{background:#0B4F63;border:0}nav button{color:#CFE6EE}nav button.on{background:#fff;color:#067A98}
+input,select,textarea{border-color:#B5CAD3}
 @media print{
  @page{size:A4 landscape;margin:10mm}
  html,body{background:#fff!important}
@@ -426,7 +434,7 @@ const SBH=()=>({apikey:SB_KEY,'Content-Type':'application/json',...(ses?{Authori
 function setSes(v){ses=v;try{v?localStorage.setItem('edudesk_sb',JSON.stringify(v)):localStorage.removeItem('edudesk_sb')}catch(e){}cloudBtn()}
 async function token(type,body){const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok){const e=new Error(j.error_description||j.msg||'Sign in failed');e.status=r.status;throw e}setSes({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000})}
 async function fresh(){if(!ses||Date.now()<ses.exp)return;try{await token('refresh_token',{refresh_token:ses.refresh_token})}catch(e){if(e.status==400||e.status==401)setSes(null)}}
-function cloudBtn(){let b=document.getElementById('cb');if(!b){b=document.createElement('button');b.id='cb';b.className='btn sm';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:5';b.onclick=cloudForm;document.body.appendChild(b)}b.textContent='☁ Cloud sign in';b.style.display=ses?'none':''}
+function cloudBtn(){let b=document.getElementById('cb');if(!b){b=document.createElement('button');b.id='cb';b.className='btn sm';b.style.cssText='position:fixed;right:12px;bottom:80px;z-index:6';b.onclick=cloudForm;document.body.appendChild(b)}b.textContent='☁ Cloud sign in';b.style.display=ses?'none':''}
 let rtok='';
 function recovery(){const p=new URLSearchParams(location.hash.slice(1));if(p.get('error'))toast('Reset link expired. Send a new one.');if(p.get('type')=='recovery'){rtok=p.get('access_token');modal(`<h2>Set new cloud password</h2><label>New password</label><input id="np" type="password"><label>Repeat password</label><input id="np2" type="password"><div class="row"><button class="btn s" onclick="closeM()">Cancel</button><button class="btn" onclick="savePass()">Save</button></div>`)}if(p.get('error')||p.get('type'))history.replaceState(null,'',location.pathname)}
 async function savePass(){const a=$('np').value;if(a.length<8)return toast('Use at least 8 characters');if(a!=$('np2').value)return toast('Passwords do not match');try{const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+rtok,'Content-Type':'application/json'},body:JSON.stringify({password:a})});if(!r.ok)throw 0;rtok='';closeM();toast('Password changed. Now use Cloud sign in.')}catch(e){toast('Could not change password. Send a new reset link.')}}
