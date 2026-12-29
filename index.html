@@ -95,6 +95,7 @@ textarea{width:100%;min-height:110px;padding:10px;border:1px solid var(--bd);bor
 #cb{bottom:80px!important}
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:#E5E7EB!important;caret-color:#E5E7EB;transition:background-color 999999s ease-in-out 0s!important}
 .lc .fi input,.lc .fi input:focus{background:transparent;border-radius:0;box-shadow:none}
+html:has(.mb),html:has(.mb) body{overflow:hidden}.mb,.mc{overscroll-behavior:contain}
 </style></head><body><div id="app"></div><div id="m"></div>
 <script>
 const $=id=>document.getElementById(id),uid=()=>Math.random().toString(36).slice(2,8),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
