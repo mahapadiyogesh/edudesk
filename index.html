@@ -482,4 +482,11 @@ const skin=()=>{const l=!!document.querySelector('.lg');sheets.forEach(e=>e.disa
 new MutationObserver(skin).observe($('app'),{childList:true,subtree:true});
 try{if(localStorage.getItem('edudesk_menu')=='0')document.body.classList.add('nomenu')}catch(e){}
 mt.onclick=()=>{const h=document.body.classList.toggle('nomenu');try{localStorage.setItem('edudesk_menu',h?'0':'1')}catch(e){}};skin();
+
+/* single login: username + password also connects the cloud */
+const localLogin=doLogin;let lbusy=false;
+doLogin=async function(){const u=$('lu').value.trim(),p=$('lp').value;if(ses||!u||!p)return localLogin();if(lbusy)return;lbusy=true;
+try{const r=await fetch(SB_URL+'/functions/v1/edudesk-login',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({u,p})}),j=await r.json();
+if(r.ok){setSes({access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000});synced=false;dirty=false;await pull()}else if(r.status==429){return toast(j.error)}}catch(e){}finally{lbusy=false}
+if($('lu')){$('lu').value=u;$('lp').value=p;localLogin()}};
 </script></body></html>
